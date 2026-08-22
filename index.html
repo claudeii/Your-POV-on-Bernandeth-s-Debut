@@ -153,6 +153,20 @@
       box-shadow: 0 8px 24px var(--shadow);
       touch-action: none;
       user-select: none;
+      transition: border 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Glowing Border Front-Flash Light Ring */
+    .viewfinder-outer.front-flash-glow {
+      border: 9px solid #ffffff !important;
+      box-shadow: 0 0 28px 8px rgba(255, 255, 255, 0.85),
+                  inset 0 0 24px 6px rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .viewfinder-outer.front-flash-burst {
+      border: 14px solid #ffffff !important;
+      box-shadow: 0 0 45px 18px rgba(255, 255, 255, 1),
+                  inset 0 0 35px 12px rgba(255, 255, 255, 0.9) !important;
     }
 
     video {
@@ -222,7 +236,7 @@
     }
 
     .flash-overlay.active {
-      opacity: 1;
+      opacity: 0.95;
     }
 
     .action-row {
@@ -630,9 +644,9 @@
     let flashEnabled = false;
     let currentFacingMode = 'user';
     let currentStream = null;
+    let currentVideoTrack = null;
     let currentSelectedSnap = null;
 
-    // Smooth Pinch-to-Zoom State
     let currentZoom = 1.0;
     const minZoom = 1.0;
     const maxZoom = 4.0;
@@ -651,7 +665,16 @@
       video.style.transform = `scale(${mirror * currentZoom}, ${currentZoom})`;
     }
 
-    // Touch Event Listeners for Pinch-to-Zoom on Viewfinder
+    function updateFrontFlashBorderState() {
+      if (currentFacingMode === 'user' && flashEnabled) {
+        viewfinder.classList.add('front-flash-glow');
+      } else {
+        viewfinder.classList.remove('front-flash-glow');
+        viewfinder.classList.remove('front-flash-burst');
+      }
+    }
+
+    // Touch Pinch-to-Zoom
     viewfinder.addEventListener('touchstart', (e) => {
       if (e.touches.length === 2) {
         e.preventDefault();
@@ -701,8 +724,10 @@
         }
       }
 
+      currentVideoTrack = currentStream.getVideoTracks()[0] || null;
       video.srcObject = currentStream;
       updateZoomTransform();
+      updateFrontFlashBorderState();
       video.style.filter = activeFilterCSS;
     }
 
@@ -714,6 +739,7 @@
     btnFlash.addEventListener('click', () => {
       flashEnabled = !flashEnabled;
       btnFlash.classList.toggle('active', flashEnabled);
+      updateFrontFlashBorderState();
     });
 
     btnFlip.addEventListener('click', () => {
@@ -1031,13 +1057,39 @@
       }
     });
 
-    function triggerCapture() {
+    // Dual-Mode Flash Engine (Glowing Border Front Softbox + Rear Torch)
+    async function triggerCapture() {
+      const isBackCamera = currentFacingMode === 'environment';
+
       if (flashEnabled) {
-        flashOverlay.classList.add('active');
-        setTimeout(() => {
+        if (isBackCamera && currentVideoTrack) {
+          // Hardware LED Torch on Back Camera
+          const capabilities = currentVideoTrack.getCapabilities ? currentVideoTrack.getCapabilities() : {};
+          if (capabilities.torch) {
+            try {
+              await currentVideoTrack.applyConstraints({ advanced: [{ torch: true }] });
+            } catch (err) {}
+          }
+          flashOverlay.classList.add('active');
+        } else {
+          // Intense Border Softbox Glow on Front Camera
+          viewfinder.classList.add('front-flash-burst');
+          flashOverlay.classList.add('active');
+        }
+
+        setTimeout(async () => {
           executeSnap(activeUser, activeUser.toLowerCase(), true);
-          setTimeout(() => flashOverlay.classList.remove('active'), 200);
-        }, 80);
+          flashOverlay.classList.remove('active');
+          viewfinder.classList.remove('front-flash-burst');
+          updateFrontFlashBorderState();
+
+          if (isBackCamera && currentVideoTrack) {
+            try {
+              await currentVideoTrack.applyConstraints({ advanced: [{ torch: false }] });
+            } catch (err) {}
+          }
+        }, 130);
+
       } else {
         executeSnap(activeUser, activeUser.toLowerCase(), false);
       }
@@ -1122,11 +1174,11 @@
       canvas.width = width;
       canvas.height = height;
 
-      // 1. Polaroid Paper Base
+      // 1. Polaroid Base
       ctx.fillStyle = '#f7f5f0';
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Exact 1:1 Viewfinder Aspect Ratio Crop (Matches Pinch Zoom and Orientation)
+      // 2. Exact 1:1 Aspect Ratio Crop Matching Viewfinder
       const vWidth = video.videoWidth || 640;
       const vHeight = video.videoHeight || 480;
       const targetRatio = photoWidth / photoHeight;
@@ -1142,7 +1194,6 @@
         srcY = (vHeight - srcH) / 2;
       }
 
-      // Apply pinch zoom crop
       const zoomedW = srcW / currentZoom;
       const zoomedH = srcH / currentZoom;
       const zoomedX = srcX + (srcW - zoomedW) / 2;
