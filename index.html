@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Bernadeth's Debut Album</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com">
@@ -14,6 +14,7 @@
       --pill-white: #ffffff;
       --text-purple: #a978b7;
       --shadow: rgba(0, 0, 0, 0.16);
+      --danger-red: #e74c3c;
     }
 
     * {
@@ -21,6 +22,7 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     body {
@@ -31,7 +33,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 1.5rem 1rem 3rem 1rem;
+      padding: 1.2rem 1rem 3rem 1rem;
     }
 
     .app-card {
@@ -149,13 +151,16 @@
       position: relative;
       background: #000;
       box-shadow: 0 8px 24px var(--shadow);
+      touch-action: none;
+      user-select: none;
     }
 
     video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: filter 0.2s ease, transform 0.2s ease;
+      transition: filter 0.2s ease;
+      transform-origin: center center;
     }
 
     .video-mirror {
@@ -181,7 +186,7 @@
       font-weight: 900;
       color: #fff;
       text-shadow: 0 4px 16px rgba(0,0,0,0.5);
-      z-index: 10;
+      z-index: 20;
     }
 
     .developing-overlay {
@@ -198,7 +203,7 @@
       letter-spacing: 0.8px;
       color: #fff;
       display: none;
-      z-index: 12;
+      z-index: 20;
       white-space: nowrap;
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
@@ -212,12 +217,12 @@
       background: #ffffff;
       opacity: 0;
       pointer-events: none;
-      z-index: 999;
-      transition: opacity 0.08s ease-out;
+      z-index: 999999;
+      transition: opacity 0.05s ease-out;
     }
 
     .flash-overlay.active {
-      opacity: 0.95;
+      opacity: 1;
     }
 
     .action-row {
@@ -416,7 +421,7 @@
     .polaroid-frame {
       background-color: #f7f5f0;
       width: 145px;
-      padding: 7px 7px 28px 7px;
+      padding: 7px 7px 24px 7px;
       border-radius: 2px;
       cursor: pointer;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.18);
@@ -482,6 +487,8 @@
     .lightbox-actions {
       display: flex;
       gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .action-pill-btn {
@@ -498,6 +505,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .btn-delete {
+      background: var(--danger-red);
+      color: #ffffff;
     }
   </style>
 </head>
@@ -518,7 +530,7 @@
 
     <div class="snap-counter" id="snapCounter">SNAP LEFT: 18/18</div>
 
-    <div class="viewfinder-outer">
+    <div class="viewfinder-outer" id="viewfinder">
       <video id="webcam" class="video-mirror" autoplay playsinline></video>
       <canvas id="photoCanvas"></canvas>
       <div class="timer-overlay" id="timerOverlay">3</div>
@@ -541,12 +553,12 @@
 
     <div class="filter-wrapper">
       <div class="filter-bar">
-        <button class="filter-item active" data-filter="sepia(0.35) saturate(1.4) contrast(1.15) brightness(1.02) hue-rotate(-8deg)">KODAK GOLD</button>
-        <button class="filter-item" data-filter="contrast(1.08) saturate(1.22) brightness(1.06) sepia(0.12)">PORTRA 400</button>
-        <button class="filter-item" data-filter="contrast(1.3) brightness(1.08) saturate(1.15) sepia(0.22)">DISPOSABLE</button>
-        <button class="filter-item" data-filter="contrast(1.12) saturate(1.3) hue-rotate(8deg) brightness(0.98)">FUJI FILM</button>
-        <button class="filter-item" data-filter="grayscale(1) contrast(1.35) brightness(0.92)">TRI-X B&W</button>
-        <button class="filter-item" data-filter="none">CLEAN</button>
+        <button class="filter-item active" data-filter="kodak-gold" data-css="sepia(0.40) saturate(1.45) contrast(1.18) brightness(1.04) hue-rotate(-8deg)">KODAK GOLD</button>
+        <button class="filter-item" data-filter="portra" data-css="contrast(1.12) saturate(1.25) brightness(1.08) sepia(0.18)">PORTRA 400</button>
+        <button class="filter-item" data-filter="disposable" data-css="contrast(1.35) brightness(1.10) saturate(1.22) sepia(0.26)">DISPOSABLE</button>
+        <button class="filter-item" data-filter="fuji" data-css="contrast(1.16) saturate(1.35) hue-rotate(10deg) brightness(1.02)">FUJI FILM</button>
+        <button class="filter-item" data-filter="bw" data-css="grayscale(1) contrast(1.4) brightness(0.94)">TRI-X B&W</button>
+        <button class="filter-item" data-filter="none" data-css="none">CLEAN</button>
       </div>
     </div>
   </div>
@@ -565,6 +577,7 @@
     </div>
     <div class="lightbox-actions">
       <a id="downloadBtn" class="action-pill-btn" download="debut-polaroid.jpg" href="#">⬇ DOWNLOAD</a>
+      <button id="adminDeleteBtn" class="action-pill-btn btn-delete" style="display: none;">🗑 DELETE</button>
       <button class="action-pill-btn" id="closeLightbox">✕ CLOSE</button>
     </div>
   </div>
@@ -574,8 +587,9 @@
 
     const MAX_SNAPS = 18;
     const video = document.getElementById('webcam');
+    const viewfinder = document.getElementById('viewfinder');
     const canvas = document.getElementById('photoCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const snapBtn = document.getElementById('snapBtn');
     const snapCounter = document.getElementById('snapCounter');
     const namePill = document.getElementById('namePill');
@@ -599,12 +613,14 @@
     const enlargedImg = document.getElementById('enlargedImg');
     const downloadBtn = document.getElementById('downloadBtn');
     const closeLightbox = document.getElementById('closeLightbox');
+    const adminDeleteBtn = document.getElementById('adminDeleteBtn');
 
     const btnTimer = document.getElementById('btnTimer');
     const btnFlash = document.getElementById('btnFlash');
     const btnFlip = document.getElementById('btnFlip');
 
-    let activeFilterCSS = 'sepia(0.35) saturate(1.4) contrast(1.15) brightness(1.02) hue-rotate(-8deg)';
+    let activeFilterType = 'kodak-gold';
+    let activeFilterCSS = 'sepia(0.40) saturate(1.45) contrast(1.18) brightness(1.04) hue-rotate(-8deg)';
     video.style.filter = activeFilterCSS;
 
     let activeUser = '';
@@ -614,8 +630,57 @@
     let flashEnabled = false;
     let currentFacingMode = 'user';
     let currentStream = null;
+    let currentSelectedSnap = null;
 
-    let allSnaps = JSON.parse(localStorage.getItem('debut_all_snaps_master') || '[]');
+    // Smooth Pinch-to-Zoom State
+    let currentZoom = 1.0;
+    const minZoom = 1.0;
+    const maxZoom = 4.0;
+    let initialPinchDistance = null;
+    let startZoom = 1.0;
+
+    let allSnaps = JSON.parse(localStorage.getItem('debut_snaps_admin_auth') || '[]');
+
+    function isAdmin() {
+      const u = (activeUser || '').trim().toLowerCase();
+      return u === 'admin' || u === 'bernadeth';
+    }
+
+    function updateZoomTransform() {
+      const mirror = currentFacingMode === 'user' ? -1 : 1;
+      video.style.transform = `scale(${mirror * currentZoom}, ${currentZoom})`;
+    }
+
+    // Touch Event Listeners for Pinch-to-Zoom on Viewfinder
+    viewfinder.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        initialPinchDistance = Math.hypot(
+          e.touches[0].pageX - e.touches[1].pageX,
+          e.touches[0].pageY - e.touches[1].pageY
+        );
+        startZoom = currentZoom;
+      }
+    }, { passive: false });
+
+    viewfinder.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && initialPinchDistance) {
+        e.preventDefault();
+        const currentDistance = Math.hypot(
+          e.touches[0].pageX - e.touches[1].pageX,
+          e.touches[0].pageY - e.touches[1].pageY
+        );
+        const factor = currentDistance / initialPinchDistance;
+        currentZoom = Math.min(maxZoom, Math.max(minZoom, startZoom * factor));
+        updateZoomTransform();
+      }
+    }, { passive: false });
+
+    viewfinder.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) {
+        initialPinchDistance = null;
+      }
+    });
 
     async function startCamera() {
       if (currentStream) {
@@ -623,7 +688,7 @@
       }
       try {
         const constraints = {
-          video: { facingMode: currentFacingMode, width: { ideal: 720 }, height: { ideal: 960 } },
+          video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         };
         currentStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -637,11 +702,7 @@
       }
 
       video.srcObject = currentStream;
-      if (currentFacingMode === 'user') {
-        video.classList.add('video-mirror');
-      } else {
-        video.classList.remove('video-mirror');
-      }
+      updateZoomTransform();
       video.style.filter = activeFilterCSS;
     }
 
@@ -657,6 +718,7 @@
 
     btnFlip.addEventListener('click', () => {
       currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+      currentZoom = 1.0;
       startCamera();
     });
 
@@ -665,14 +727,15 @@
         if (isProcessing) return;
         filterButtons.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        activeFilterCSS = btn.dataset.filter;
+        activeFilterType = btn.dataset.filter;
+        activeFilterCSS = btn.dataset.css;
         video.style.filter = activeFilterCSS;
       });
     });
 
     function updateCounterDisplay(count) {
-      if (activeUser.toLowerCase() === 'admin' || activeUser.toLowerCase() === 'bernadeth') {
-        snapCounter.innerText = `HOST MODE (UNLIMITED)`;
+      if (isAdmin()) {
+        snapCounter.innerText = `ADMIN / HOST (UNLIMITED)`;
         snapBtn.disabled = false;
         snapBtn.style.opacity = '1';
         return;
@@ -723,24 +786,59 @@
       if (e.target === lightboxModal) lightboxModal.classList.remove('open');
     });
 
-    function openEnlargedView(imageUrl) {
-      enlargedImg.src = imageUrl;
-      downloadBtn.href = imageUrl;
-      downloadBtn.setAttribute('download', `debut-snap-${Date.now()}.jpg`);
+    function openEnlargedView(item) {
+      currentSelectedSnap = item;
+      enlargedImg.src = item.imageUrl;
+      downloadBtn.href = item.imageUrl;
+      downloadBtn.setAttribute('download', `debut-${item.name || 'snap'}-${Date.now()}.jpg`);
+      
+      if (isAdmin()) {
+        adminDeleteBtn.style.display = 'inline-flex';
+      } else {
+        adminDeleteBtn.style.display = 'none';
+      }
+
       lightboxModal.classList.add('open');
     }
+
+    adminDeleteBtn.addEventListener('click', async () => {
+      if (!isAdmin()) {
+        alert("Only the Admin has authority to delete snaps!");
+        return;
+      }
+
+      if (!currentSelectedSnap) return;
+
+      const confirmDelete = confirm(`Are you sure you want to delete this photo by ${currentSelectedSnap.name || 'Guest'}?`);
+      if (!confirmDelete) return;
+
+      const snapKey = currentSelectedSnap.key;
+      const snapImg = currentSelectedSnap.imageUrl;
+
+      allSnaps = allSnaps.filter(s => (s.key && s.key !== snapKey) || (s.imageUrl !== snapImg));
+      localStorage.setItem('debut_snaps_admin_auth', JSON.stringify(allSnaps));
+
+      if (snapKey) {
+        try {
+          await fetch(`${RTDB_BASE}/snaps/${snapKey}.json`, { method: 'DELETE' });
+        } catch (err) {
+          console.warn("Delete request error:", err);
+        }
+      }
+
+      lightboxModal.classList.remove('open');
+      renderAlbum();
+    });
 
     function renderAlbum() {
       galleryFeed.innerHTML = '';
       const currentNorm = (activeUser || '').trim().toLowerCase();
 
       let filtered = [];
-      // Admin or Host sees ALL photos from all users
-      if (currentNorm === 'admin' || currentNorm === 'bernadeth') {
+      if (isAdmin()) {
         filtered = allSnaps;
         albumTitle.innerText = `MASTER DEBUT ALBUM 🌸 (${allSnaps.length})`;
       } else if (currentNorm) {
-        // Individual Guest only sees their own photos
         filtered = allSnaps.filter(s => (s.name || '').trim().toLowerCase() === currentNorm);
         albumTitle.innerText = `${activeUser.toUpperCase()}’S POV 🌸`;
       } else {
@@ -755,14 +853,14 @@
         latestThumb.style.display = 'none';
       }
 
-      filtered.forEach(data => {
+      filtered.forEach(item => {
         const card = document.createElement('div');
         card.className = 'polaroid-frame';
         card.innerHTML = `
-          <img class="polaroid-photo" src="${data.imageUrl}" alt="Snap" loading="lazy" />
-          <div class="polaroid-caption">${data.name || 'Guest'}</div>
+          <img class="polaroid-photo" src="${item.imageUrl}" alt="Snap" loading="lazy" />
+          <div class="polaroid-caption">${item.name || 'Guest'}</div>
         `;
-        card.addEventListener('click', () => openEnlargedView(data.imageUrl));
+        card.addEventListener('click', () => openEnlargedView(item));
         galleryFeed.appendChild(card);
       });
     }
@@ -773,18 +871,26 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data) {
-          const cloudDocs = Object.values(data).filter(d => d && d.imageUrl);
+          const cloudDocs = Object.keys(data).map(k => ({
+            key: k,
+            ...data[k]
+          })).filter(d => d && d.imageUrl);
+
           const map = new Map();
           [...cloudDocs, ...allSnaps].forEach(item => {
-            if (item && item.imageUrl) map.set(item.imageUrl, item);
+            if (item && item.imageUrl) {
+              const key = item.key || item.imageUrl;
+              map.set(key, item);
+            }
           });
+
           allSnaps = Array.from(map.values());
           allSnaps.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-          localStorage.setItem('debut_all_snaps_master', JSON.stringify(allSnaps));
+          localStorage.setItem('debut_snaps_admin_auth', JSON.stringify(allSnaps));
           renderAlbum();
         }
       } catch (err) {
-        console.warn("RTDB sync notice:", err);
+        console.warn("Sync notice:", err);
       }
     }
 
@@ -806,7 +912,7 @@
 
       const normalizedName = encodeURIComponent(rawName.toLowerCase());
 
-      if (rawName.toLowerCase() === 'admin' || rawName.toLowerCase() === 'bernadeth') {
+      if (isAdmin()) {
         activeUserSnaps = 999;
         updateCounterDisplay(activeUserSnaps);
         renderAlbum();
@@ -896,7 +1002,7 @@
         return;
       }
 
-      if (activeUserSnaps <= 0 && activeUser.toLowerCase() !== 'admin' && activeUser.toLowerCase() !== 'bernadeth') {
+      if (activeUserSnaps <= 0 && !isAdmin()) {
         alert("You have reached 0 snaps with this account!");
         return;
       }
@@ -917,23 +1023,93 @@
           } else {
             clearInterval(timerInterval);
             timerOverlay.style.display = 'none';
-            executeSnap(activeUser, activeUser.toLowerCase());
+            triggerCapture();
           }
         }, 1000);
       } else {
-        executeSnap(activeUser, activeUser.toLowerCase());
+        triggerCapture();
       }
     });
 
-    function executeSnap(rawName, normalizedName) {
+    function triggerCapture() {
       if (flashEnabled) {
         flashOverlay.classList.add('active');
-        setTimeout(() => flashOverlay.classList.remove('active'), 250);
+        setTimeout(() => {
+          executeSnap(activeUser, activeUser.toLowerCase(), true);
+          setTimeout(() => flashOverlay.classList.remove('active'), 200);
+        }, 80);
+      } else {
+        executeSnap(activeUser, activeUser.toLowerCase(), false);
       }
-      captureAndUpload(rawName, normalizedName);
     }
 
-    async function captureAndUpload(rawName, normalizedName) {
+    function executeSnap(rawName, normalizedName, wasFlashed) {
+      captureAndUpload(rawName, normalizedName, wasFlashed);
+    }
+
+    function applyFilmFilter(ctx, x, y, width, height, type, wasFlashed) {
+      const imgData = ctx.getImageData(x, y, width, height);
+      const d = imgData.data;
+      const len = d.length;
+
+      for (let i = 0; i < len; i += 4) {
+        let r = d[i];
+        let g = d[i + 1];
+        let b = d[i + 2];
+
+        if (wasFlashed) {
+          r = r * 1.15 + 14;
+          g = g * 1.15 + 14;
+          b = b * 1.15 + 14;
+        }
+
+        if (type === 'bw') {
+          let gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          gray = (gray - 128) * 1.35 + 128;
+          gray = Math.min(255, Math.max(0, gray));
+          d[i] = gray;
+          d[i + 1] = gray;
+          d[i + 2] = gray;
+        } else if (type === 'kodak-gold') {
+          let tr = (r * 0.42) + (g * 0.74) + (b * 0.20);
+          let tg = (r * 0.36) + (g * 0.68) + (b * 0.17);
+          let tb = (r * 0.27) + (g * 0.53) + (b * 0.13);
+          
+          r = tr * 1.12 + 10;
+          g = tg * 1.05 + 5;
+          b = tb * 0.90;
+
+          d[i] = Math.min(255, Math.max(0, r));
+          d[i + 1] = Math.min(255, Math.max(0, g));
+          d[i + 2] = Math.min(255, Math.max(0, b));
+        } else if (type === 'portra') {
+          r = r * 1.08 + 8;
+          g = g * 1.04 + 4;
+          b = b * 0.98;
+          d[i] = Math.min(255, Math.max(0, r));
+          d[i + 1] = Math.min(255, Math.max(0, g));
+          d[i + 2] = Math.min(255, Math.max(0, b));
+        } else if (type === 'disposable') {
+          r = (r - 128) * 1.30 + 128 + 15;
+          g = (g - 128) * 1.25 + 128 + 10;
+          b = (b - 128) * 1.15 + 128;
+          d[i] = Math.min(255, Math.max(0, r));
+          d[i + 1] = Math.min(255, Math.max(0, g));
+          d[i + 2] = Math.min(255, Math.max(0, b));
+        } else if (type === 'fuji') {
+          r = r * 0.96;
+          g = g * 1.12 + 6;
+          b = b * 1.08 + 8;
+          d[i] = Math.min(255, Math.max(0, r));
+          d[i + 1] = Math.min(255, Math.max(0, g));
+          d[i + 2] = Math.min(255, Math.max(0, b));
+        }
+      }
+
+      ctx.putImageData(imgData, x, y);
+    }
+
+    async function captureAndUpload(rawName, normalizedName, wasFlashed) {
       startDevelopingCountdown();
 
       const width = 360;
@@ -946,30 +1122,59 @@
       canvas.width = width;
       canvas.height = height;
 
+      // 1. Polaroid Paper Base
       ctx.fillStyle = '#f7f5f0';
       ctx.fillRect(0, 0, width, height);
 
+      // 2. Exact 1:1 Viewfinder Aspect Ratio Crop (Matches Pinch Zoom and Orientation)
+      const vWidth = video.videoWidth || 640;
+      const vHeight = video.videoHeight || 480;
+      const targetRatio = photoWidth / photoHeight;
+      const videoRatio = vWidth / vHeight;
+
+      let srcX = 0, srcY = 0, srcW = vWidth, srcH = vHeight;
+
+      if (videoRatio > targetRatio) {
+        srcW = vHeight * targetRatio;
+        srcX = (vWidth - srcW) / 2;
+      } else {
+        srcH = vWidth / targetRatio;
+        srcY = (vHeight - srcH) / 2;
+      }
+
+      // Apply pinch zoom crop
+      const zoomedW = srcW / currentZoom;
+      const zoomedH = srcH / currentZoom;
+      const zoomedX = srcX + (srcW - zoomedW) / 2;
+      const zoomedY = srcY + (srcH - zoomedH) / 2;
+
       ctx.save();
-      if (activeFilterCSS !== 'none') {
+      if (activeFilterCSS !== 'none' && ctx.filter !== undefined) {
         ctx.filter = activeFilterCSS;
       }
 
       if (currentFacingMode === 'user') {
-        ctx.translate(width, 0);
+        ctx.translate(borderX + photoWidth, borderY);
         ctx.scale(-1, 1);
+        ctx.drawImage(video, zoomedX, zoomedY, zoomedW, zoomedH, 0, 0, photoWidth, photoHeight);
+      } else {
+        ctx.drawImage(video, zoomedX, zoomedY, zoomedW, zoomedH, borderX, borderY, photoWidth, photoHeight);
       }
-      ctx.drawImage(video, borderX, borderY, photoWidth, photoHeight);
       ctx.restore();
 
+      // 3. Apply Film Filter
+      applyFilmFilter(ctx, borderX, borderY, photoWidth, photoHeight, activeFilterType, wasFlashed);
+
+      // 4. Polaroid Inset Border
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(borderX, borderY, photoWidth, photoHeight);
 
-      const base64Image = canvas.toDataURL('image/jpeg', 0.50);
+      const base64Image = canvas.toDataURL('image/jpeg', 0.55);
       const snapNum = MAX_SNAPS - activeUserSnaps + 1;
       const now = Date.now();
 
-      if (activeUser.toLowerCase() !== 'admin' && activeUser.toLowerCase() !== 'bernadeth') {
+      if (!isAdmin()) {
         activeUserSnaps--;
         snapCounter.innerText = `SNAP LEFT: ${activeUserSnaps}/${MAX_SNAPS}`;
       }
@@ -982,7 +1187,7 @@
       };
 
       allSnaps.unshift(newSnapItem);
-      localStorage.setItem('debut_all_snaps_master', JSON.stringify(allSnaps));
+      localStorage.setItem('debut_snaps_admin_auth', JSON.stringify(allSnaps));
       
       latestThumb.src = base64Image;
       latestThumb.style.display = 'block';
@@ -991,8 +1196,7 @@
       try {
         const encodedUser = encodeURIComponent(normalizedName);
         
-        // 1. Update user record quota if not admin
-        if (activeUser.toLowerCase() !== 'admin' && activeUser.toLowerCase() !== 'bernadeth') {
+        if (!isAdmin()) {
           fetch(`${RTDB_BASE}/users/${encodedUser}.json`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
@@ -1002,12 +1206,16 @@
           }).catch(() => {});
         }
 
-        // 2. Post snap to database
-        await fetch(`${RTDB_BASE}/snaps.json`, {
+        const pushRes = await fetch(`${RTDB_BASE}/snaps.json`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newSnapItem)
         });
+
+        if (pushRes.ok) {
+          const pushData = await pushRes.json();
+          newSnapItem.key = pushData.name;
+        }
       } catch (err) {
         console.error("RTDB save error:", err);
       }
