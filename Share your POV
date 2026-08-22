@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bernadeth's Debut Album</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-lavender: #c9a7d3;
+      --bar-lavender: #b98fc7;
+      --pill-white: #ffffff;
+      --text-purple: #a978b7;
+      --shadow: rgba(0, 0, 0, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-lavender);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 3rem 1rem;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 2px 6px var(--shadow);
+    }
+
+    .name-input-pill {
+      background: var(--pill-white);
+      border-radius: 999px;
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0.35rem 0.6rem 0.35rem 1.2rem;
+      box-shadow: 0 4px 14px var(--shadow);
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+
+    .name-input-pill label {
+      color: var(--text-purple);
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-right: 0.5rem;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .name-input-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #444;
+      width: 100%;
+    }
+
+    .arrow-btn {
+      background: var(--text-purple);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.1s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .arrow-btn:active {
+      transform: scale(0.9);
+    }
+
+    .name-input-pill.active-pov {
+      justify-content: center;
+      cursor: pointer;
+      padding: 0.55rem 1.2rem;
+    }
+
+    .pov-text {
+      display: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-purple);
+      text-align: center;
+      align-items: center;
+      gap: 0.4rem;
+      user-select: none;
+    }
+
+    .pov-text span.edit-hint {
+      font-size: 0.75rem;
+      opacity: 0.65;
+    }
+
+    .snap-counter {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .viewfinder-outer {
+      width: 100%;
+      aspect-ratio: 4 / 5.2;
+      border: 4px solid #ffffff;
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      background: #000;
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .video-mirror {
+      transform: scaleX(-1);
+    }
+
+    canvas {
+      display: none;
+    }
+
+    .timer-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 5.5rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+
+    .developing-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #fff;
+      display: none;
+      z-index: 12;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .flash-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.08s ease-out;
+    }
+
+    .flash-overlay.active {
+      opacity: 0.95;
+    }
+
+    .action-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.2rem;
+      padding: 0 0.2rem;
+    }
+
+    .tool-group {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .tool-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--pill-white);
+      color: var(--text-purple);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: transform 0.1s ease, background 0.2s, color 0.2s;
+    }
+
+    .tool-btn.active {
+      background: var(--text-purple);
+      color: #ffffff;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.9);
+    }
+
+    .snap-btn {
+      background: var(--pill-white);
+      color: var(--text-purple);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      border: none;
+      padding: 0.65rem 1.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--shadow);
+      transition: transform 0.1s ease;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .snap-btn:active {
+      transform: scale(0.95);
+    }
+
+    .snap-btn.cooldown {
+      font-size: 0.72rem !important;
+      padding: 0.65rem 0.9rem !important;
+      background: rgba(255, 255, 255, 0.9) !important;
+      color: var(--text-purple) !important;
+      cursor: not-allowed;
+    }
+
+    .snap-btn:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .preview-pill {
+      width: 48px;
+      height: 25px;
+      background: var(--pill-white);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 3px 10px var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-pill img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .filter-wrapper {
+      width: 100%;
+      background: var(--bar-lavender);
+      border-radius: 999px;
+      padding: 0.35rem 0.5rem;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-item {
+      background: var(--pill-white);
+      color: #333333;
+      border: none;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px var(--shadow);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .filter-item.active {
+      background: var(--text-purple);
+      color: #ffffff;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-lavender);
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.2rem;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-header {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .modal-close {
+      background: var(--pill-white);
+      color: var(--text-purple);
+      border: none;
+      font-weight: 900;
+      font-size: 0.8rem;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px var(--shadow);
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 1.4rem;
+      width: 100%;
+      max-width: 650px;
+      justify-items: center;
+    }
+
+    .polaroid-frame {
+      background-color: #f7f5f0;
+      width: 145px;
+      padding: 7px 7px 28px 7px;
+      border-radius: 2px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .polaroid-photo {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+      background: #111;
+      border-radius: 1px;
+    }
+
+    .polaroid-caption {
+      margin-top: 6px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: var(--text-purple);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .lightbox-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      gap: 1rem;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-frame {
+      background-color: #f7f5f0;
+      width: 145px;
+      padding: 7px 7px 28px 7px;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .lightbox-frame img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .action-pill-btn {
+      background: var(--pill-white);
+      color: var(--text-purple);
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 0.5rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <div class="app-card">
+    <h1>BERNADETH’S DEBUT ALBUM</h1>
+
+    <!-- Transformable Name Input & POV Capsule -->
+    <div class="name-input-pill" id="namePill">
+      <label id="nameLabel" for="guestName">NAME:</label>
+      <input type="text" id="guestName" placeholder="Type your name..." maxlength="20" autocomplete="off" />
+      <button class="arrow-btn" id="btnEnterName" title="Confirm Name">➔</button>
+      <div class="pov-text" id="povTextDisplay">NAME POV <span class="edit-hint">✏️</span></div>
+    </div>
+
+    <div class="snap-counter" id="snapCounter">SNAP LEFT: 18/18</div>
+
+    <div class="viewfinder-outer">
+      <video id="webcam" class="video-mirror" autoplay playsinline></video>
+      <canvas id="photoCanvas"></canvas>
+      <div class="timer-overlay" id="timerOverlay">3</div>
+      <div class="developing-overlay" id="devOverlay">⏳ Developing photo...</div>
+    </div>
+
+    <div class="action-row">
+      <div class="tool-group">
+        <button class="tool-btn" id="btnTimer" title="Toggle 3s Timer">3s</button>
+        <button class="tool-btn" id="btnFlash" title="Toggle Flash">⚡</button>
+        <button class="tool-btn" id="btnFlip" title="Flip Camera">🔄</button>
+      </div>
+
+      <button class="snap-btn" id="snapBtn">SNAP</button>
+
+      <div class="preview-pill" id="previewPill" title="View Album">
+        <img id="latestThumb" src="" alt="Album Preview" />
+      </div>
+    </div>
+
+    <div class="filter-wrapper">
+      <div class="filter-bar">
+        <button class="filter-item active" data-filter="sepia(0.35) saturate(1.4) contrast(1.15) brightness(1.02) hue-rotate(-8deg)">KODAK GOLD</button>
+        <button class="filter-item" data-filter="contrast(1.08) saturate(1.22) brightness(1.06) sepia(0.12)">PORTRA 400</button>
+        <button class="filter-item" data-filter="contrast(1.3) brightness(1.08) saturate(1.15) sepia(0.22)">DISPOSABLE</button>
+        <button class="filter-item" data-filter="contrast(1.12) saturate(1.3) hue-rotate(8deg) brightness(0.98)">FUJI FILM</button>
+        <button class="filter-item" data-filter="grayscale(1) contrast(1.35) brightness(0.92)">TRI-X B&W</button>
+        <button class="filter-item" data-filter="none">CLEAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="galleryModal">
+    <div class="modal-header">
+      <h2 id="albumTitle">DEBUT ALBUM 🌸</h2>
+      <button class="modal-close" id="closeModal">✕ CLOSE</button>
+    </div>
+    <div class="polaroid-grid" id="galleryFeed"></div>
+  </div>
+
+  <div class="lightbox-overlay" id="lightboxModal">
+    <div class="lightbox-frame">
+      <img id="enlargedImg" src="" alt="Polaroid View" />
+    </div>
+    <div class="lightbox-actions">
+      <a id="downloadBtn" class="action-pill-btn" download="debut-polaroid.jpg" href="#">⬇ DOWNLOAD</a>
+      <button class="action-pill-btn" id="closeLightbox">✕ CLOSE</button>
+    </div>
+  </div>
+
+  <script>
+    const RTDB_BASE = "https://bernadeth-debut-snaps-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    const MAX_SNAPS = 18;
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('photoCanvas');
+    const ctx = canvas.getContext('2d');
+    const snapBtn = document.getElementById('snapBtn');
+    const snapCounter = document.getElementById('snapCounter');
+    const namePill = document.getElementById('namePill');
+    const nameLabel = document.getElementById('nameLabel');
+    const guestInput = document.getElementById('guestName');
+    const btnEnterName = document.getElementById('btnEnterName');
+    const povTextDisplay = document.getElementById('povTextDisplay');
+
+    const galleryFeed = document.getElementById('galleryFeed');
+    const previewPill = document.getElementById('previewPill');
+    const latestThumb = document.getElementById('latestThumb');
+    const galleryModal = document.getElementById('galleryModal');
+    const closeModal = document.getElementById('closeModal');
+    const albumTitle = document.getElementById('albumTitle');
+    const timerOverlay = document.getElementById('timerOverlay');
+    const devOverlay = document.getElementById('devOverlay');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const filterButtons = document.querySelectorAll('.filter-item');
+
+    const lightboxModal = document.getElementById('lightboxModal');
+    const enlargedImg = document.getElementById('enlargedImg');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const closeLightbox = document.getElementById('closeLightbox');
+
+    const btnTimer = document.getElementById('btnTimer');
+    const btnFlash = document.getElementById('btnFlash');
+    const btnFlip = document.getElementById('btnFlip');
+
+    let activeFilterCSS = 'sepia(0.35) saturate(1.4) contrast(1.15) brightness(1.02) hue-rotate(-8deg)';
+    video.style.filter = activeFilterCSS;
+
+    let activeUser = '';
+    let activeUserSnaps = MAX_SNAPS;
+    let isProcessing = false;
+    let timerEnabled = false;
+    let flashEnabled = false;
+    let currentFacingMode = 'user';
+    let currentStream = null;
+
+    let allSnaps = JSON.parse(localStorage.getItem('debut_all_snaps_master') || '[]');
+
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+      try {
+        const constraints = {
+          video: { facingMode: currentFacingMode, width: { ideal: 720 }, height: { ideal: 960 } },
+          audio: false
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        try {
+          currentStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } catch (fallbackErr) {
+          alert('Please allow camera access in browser permissions.');
+          return;
+        }
+      }
+
+      video.srcObject = currentStream;
+      if (currentFacingMode === 'user') {
+        video.classList.add('video-mirror');
+      } else {
+        video.classList.remove('video-mirror');
+      }
+      video.style.filter = activeFilterCSS;
+    }
+
+    btnTimer.addEventListener('click', () => {
+      timerEnabled = !timerEnabled;
+      btnTimer.classList.toggle('active', timerEnabled);
+    });
+
+    btnFlash.addEventListener('click', () => {
+      flashEnabled = !flashEnabled;
+      btnFlash.classList.toggle('active', flashEnabled);
+    });
+
+    btnFlip.addEventListener('click', () => {
+      currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+      startCamera();
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isProcessing) return;
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilterCSS = btn.dataset.filter;
+        video.style.filter = activeFilterCSS;
+      });
+    });
+
+    function updateCounterDisplay(count) {
+      if (activeUser.toLowerCase() === 'admin' || activeUser.toLowerCase() === 'bernadeth') {
+        snapCounter.innerText = `HOST MODE (UNLIMITED)`;
+        snapBtn.disabled = false;
+        snapBtn.style.opacity = '1';
+        return;
+      }
+      snapCounter.innerText = `SNAP LEFT: ${count}/${MAX_SNAPS}`;
+      if (count <= 0) {
+        snapBtn.disabled = true;
+        snapBtn.style.opacity = '0.5';
+      } else if (!isProcessing) {
+        snapBtn.disabled = false;
+        snapBtn.style.opacity = '1';
+      }
+    }
+
+    function showPOVState() {
+      namePill.classList.add('active-pov');
+      nameLabel.style.display = 'none';
+      guestInput.style.display = 'none';
+      btnEnterName.style.display = 'none';
+      povTextDisplay.innerHTML = `${activeUser.toUpperCase()} POV <span class="edit-hint">✏️</span>`;
+      povTextDisplay.style.display = 'flex';
+    }
+
+    function showInputState() {
+      namePill.classList.remove('active-pov');
+      nameLabel.style.display = 'block';
+      guestInput.style.display = 'block';
+      btnEnterName.style.display = 'flex';
+      povTextDisplay.style.display = 'none';
+      guestInput.value = '';
+      guestInput.focus();
+    }
+
+    namePill.addEventListener('click', () => {
+      if (namePill.classList.contains('active-pov') && !isProcessing) {
+        showInputState();
+      }
+    });
+
+    previewPill.addEventListener('click', () => {
+      renderAlbum();
+      galleryModal.classList.add('open');
+    });
+    closeModal.addEventListener('click', () => galleryModal.classList.remove('open'));
+
+    closeLightbox.addEventListener('click', () => lightboxModal.classList.remove('open'));
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) lightboxModal.classList.remove('open');
+    });
+
+    function openEnlargedView(imageUrl) {
+      enlargedImg.src = imageUrl;
+      downloadBtn.href = imageUrl;
+      downloadBtn.setAttribute('download', `debut-snap-${Date.now()}.jpg`);
+      lightboxModal.classList.add('open');
+    }
+
+    function renderAlbum() {
+      galleryFeed.innerHTML = '';
+      const currentNorm = (activeUser || '').trim().toLowerCase();
+
+      let filtered = [];
+      // Admin or Host sees ALL photos from all users
+      if (currentNorm === 'admin' || currentNorm === 'bernadeth') {
+        filtered = allSnaps;
+        albumTitle.innerText = `MASTER DEBUT ALBUM 🌸 (${allSnaps.length})`;
+      } else if (currentNorm) {
+        // Individual Guest only sees their own photos
+        filtered = allSnaps.filter(s => (s.name || '').trim().toLowerCase() === currentNorm);
+        albumTitle.innerText = `${activeUser.toUpperCase()}’S POV 🌸`;
+      } else {
+        filtered = allSnaps;
+        albumTitle.innerText = `DEBUT ALBUM 🌸`;
+      }
+
+      if (filtered.length > 0 && filtered[0].imageUrl) {
+        latestThumb.src = filtered[0].imageUrl;
+        latestThumb.style.display = 'block';
+      } else {
+        latestThumb.style.display = 'none';
+      }
+
+      filtered.forEach(data => {
+        const card = document.createElement('div');
+        card.className = 'polaroid-frame';
+        card.innerHTML = `
+          <img class="polaroid-photo" src="${data.imageUrl}" alt="Snap" loading="lazy" />
+          <div class="polaroid-caption">${data.name || 'Guest'}</div>
+        `;
+        card.addEventListener('click', () => openEnlargedView(data.imageUrl));
+        galleryFeed.appendChild(card);
+      });
+    }
+
+    async function fetchCloudSnaps() {
+      try {
+        const res = await fetch(`${RTDB_BASE}/snaps.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data) {
+          const cloudDocs = Object.values(data).filter(d => d && d.imageUrl);
+          const map = new Map();
+          [...cloudDocs, ...allSnaps].forEach(item => {
+            if (item && item.imageUrl) map.set(item.imageUrl, item);
+          });
+          allSnaps = Array.from(map.values());
+          allSnaps.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          localStorage.setItem('debut_all_snaps_master', JSON.stringify(allSnaps));
+          renderAlbum();
+        }
+      } catch (err) {
+        console.warn("RTDB sync notice:", err);
+      }
+    }
+
+    fetchCloudSnaps();
+    setInterval(fetchCloudSnaps, 5000);
+
+    async function handleNameSubmit() {
+      const rawName = guestInput.value.trim();
+      if (!rawName) {
+        alert("Please type a name first!");
+        guestInput.focus();
+        return;
+      }
+
+      activeUser = rawName;
+      showPOVState();
+      updateCounterDisplay(activeUserSnaps);
+      renderAlbum();
+
+      const normalizedName = encodeURIComponent(rawName.toLowerCase());
+
+      if (rawName.toLowerCase() === 'admin' || rawName.toLowerCase() === 'bernadeth') {
+        activeUserSnaps = 999;
+        updateCounterDisplay(activeUserSnaps);
+        renderAlbum();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${RTDB_BASE}/users/${normalizedName}.json`);
+        if (res.ok) {
+          const userData = await res.json();
+          if (userData) {
+            const snapsLeft = userData.remainingSnaps !== undefined ? userData.remainingSnaps : 0;
+
+            if (snapsLeft <= 0) {
+              alert(`"${rawName}" has already used all 18 snaps! Please enter another name.`);
+              showInputState();
+              return;
+            }
+
+            activeUser = userData.originalName || rawName;
+            activeUserSnaps = snapsLeft;
+            showPOVState();
+            updateCounterDisplay(activeUserSnaps);
+            renderAlbum();
+          } else {
+            activeUserSnaps = MAX_SNAPS;
+            await fetch(`${RTDB_BASE}/users/${normalizedName}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                originalName: rawName,
+                remainingSnaps: MAX_SNAPS,
+                timestamp: Date.now()
+              })
+            });
+            updateCounterDisplay(activeUserSnaps);
+          }
+        }
+      } catch (err) {
+        console.warn("User lookup notice:", err);
+      }
+    }
+
+    btnEnterName.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleNameSubmit();
+    });
+
+    guestInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleNameSubmit();
+      }
+    });
+
+    function startDevelopingCountdown() {
+      isProcessing = true;
+      snapBtn.disabled = true;
+      snapBtn.classList.add('cooldown');
+      devOverlay.style.display = 'block';
+
+      let cd = 5;
+      snapBtn.innerText = `DEVELOPING (${cd}s)...`;
+      devOverlay.innerText = `⏳ Developing photo (${cd}s)...`;
+
+      const cdInterval = setInterval(() => {
+        cd--;
+        if (cd > 0) {
+          snapBtn.innerText = `DEVELOPING (${cd}s)...`;
+          devOverlay.innerText = `⏳ Developing photo (${cd}s)...`;
+        } else {
+          clearInterval(cdInterval);
+          snapBtn.classList.remove('cooldown');
+          snapBtn.innerText = "SNAP";
+          devOverlay.style.display = 'none';
+          isProcessing = false;
+          updateCounterDisplay(activeUserSnaps);
+        }
+      }, 1000);
+    }
+
+    snapBtn.addEventListener('click', async () => {
+      if (!activeUser) {
+        alert("Please enter and confirm your name first using the ➔ arrow!");
+        showInputState();
+        return;
+      }
+
+      if (activeUserSnaps <= 0 && activeUser.toLowerCase() !== 'admin' && activeUser.toLowerCase() !== 'bernadeth') {
+        alert("You have reached 0 snaps with this account!");
+        return;
+      }
+
+      if (isProcessing) return;
+
+      if (timerEnabled) {
+        isProcessing = true;
+        snapBtn.disabled = true;
+        timerOverlay.style.display = 'flex';
+        let count = 3;
+        timerOverlay.innerText = count;
+
+        const timerInterval = setInterval(() => {
+          count--;
+          if (count > 0) {
+            timerOverlay.innerText = count;
+          } else {
+            clearInterval(timerInterval);
+            timerOverlay.style.display = 'none';
+            executeSnap(activeUser, activeUser.toLowerCase());
+          }
+        }, 1000);
+      } else {
+        executeSnap(activeUser, activeUser.toLowerCase());
+      }
+    });
+
+    function executeSnap(rawName, normalizedName) {
+      if (flashEnabled) {
+        flashOverlay.classList.add('active');
+        setTimeout(() => flashOverlay.classList.remove('active'), 250);
+      }
+      captureAndUpload(rawName, normalizedName);
+    }
+
+    async function captureAndUpload(rawName, normalizedName) {
+      startDevelopingCountdown();
+
+      const width = 360;
+      const height = 540;
+      const photoWidth = 328;
+      const photoHeight = 438;
+      const borderX = 16;
+      const borderY = 16;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = '#f7f5f0';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.save();
+      if (activeFilterCSS !== 'none') {
+        ctx.filter = activeFilterCSS;
+      }
+
+      if (currentFacingMode === 'user') {
+        ctx.translate(width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, borderX, borderY, photoWidth, photoHeight);
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(borderX, borderY, photoWidth, photoHeight);
+
+      const base64Image = canvas.toDataURL('image/jpeg', 0.50);
+      const snapNum = MAX_SNAPS - activeUserSnaps + 1;
+      const now = Date.now();
+
+      if (activeUser.toLowerCase() !== 'admin' && activeUser.toLowerCase() !== 'bernadeth') {
+        activeUserSnaps--;
+        snapCounter.innerText = `SNAP LEFT: ${activeUserSnaps}/${MAX_SNAPS}`;
+      }
+
+      const newSnapItem = {
+        name: rawName,
+        imageUrl: base64Image,
+        snapNumber: snapNum,
+        timestamp: now
+      };
+
+      allSnaps.unshift(newSnapItem);
+      localStorage.setItem('debut_all_snaps_master', JSON.stringify(allSnaps));
+      
+      latestThumb.src = base64Image;
+      latestThumb.style.display = 'block';
+      renderAlbum();
+
+      try {
+        const encodedUser = encodeURIComponent(normalizedName);
+        
+        // 1. Update user record quota if not admin
+        if (activeUser.toLowerCase() !== 'admin' && activeUser.toLowerCase() !== 'bernadeth') {
+          fetch(`${RTDB_BASE}/users/${encodedUser}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              remainingSnaps: activeUserSnaps
+            })
+          }).catch(() => {});
+        }
+
+        // 2. Post snap to database
+        await fetch(`${RTDB_BASE}/snaps.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newSnapItem)
+        });
+      } catch (err) {
+        console.error("RTDB save error:", err);
+      }
+    }
+
+    showInputState();
+    updateCounterDisplay(MAX_SNAPS);
+    startCamera();
+  </script>
+</body>
+</html>
